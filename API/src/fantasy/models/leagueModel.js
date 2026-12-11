@@ -163,6 +163,48 @@ class League {
 
         return result;
     }
+
+    static async joinLeague(
+        user_id,
+        league_id,
+        team_name
+    ) {
+        // first we need to make sure the league exists
+        const leagueQuery = 'SELECT * FROM pwhlfantasy.leagues WHERE id = ?';
+        const leagueResult = await pool.query(leagueQuery, [league_id]);
+``
+        if (leagueResult.length === 0) {
+            // throw an error with status code 404 if the league is not found
+            throw new Error('League not found', { statusCode: 404 });
+        }
+
+        // then we need to make sure the user isn't already in the league
+        const teamQuery = 'SELECT * FROM pwhlfantasy.teams WHERE league_id = ? AND owner_id = ?';
+        const teamResult = await pool.query(teamQuery, [league_id, user_id]);
+
+        if (teamResult.length > 0) {
+            // throw an error with status code 400 if the user is already in the league
+            throw new Error('You are already in this league', { statusCode: 400 });
+        }
+
+        // then we make sure the league isn't full
+        const maxTeams = leagueResult[0][0].max_teams;
+        const currentTeamsQuery = 'SELECT COUNT(*) AS team_count FROM pwhlfantasy.teams WHERE league_id = ?';
+        const currentTeamsResult = await pool.query(currentTeamsQuery, [league_id]);
+
+        const currentTeams = currentTeamsResult[0][0].team_count;
+
+        if (currentTeams >= maxTeams) {
+            // throw an error with status code 400 if the league is full
+            throw new Error('This league is full', { statusCode: 400 });
+        }
+
+        // then we can add the user to the league by creating a new team for them
+        const query = 'INSERT INTO pwhlfantasy.teams (name, league_id, owner_id) VALUES (?, ?, ?)';
+        const result = await pool.query(query, [team_name, league_id, user_id]);
+
+        return result;
+    }
 }
 
 module.exports = League;
