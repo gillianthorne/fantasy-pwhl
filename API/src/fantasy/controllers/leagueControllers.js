@@ -38,8 +38,26 @@ const getLeagueById = async (req, res) => {
     }
 };
 
+const updateLeague = async (req, res) => {
+    const { league_id } = req.params;
+
+    const user_id = req.user.id; // get user_id from request if user is logged in
+
+    // all fields are optional, so we can just destructure them from req.body
+    const { name, season_id, max_teams, max_roster_size, is_public } = req.body;
+
+    try {
+        const updatedLeague = await League.updateLeague(user_id, league_id, name, season_id, max_teams, max_roster_size, is_public);
+        res.status(200).json({ message: 'League updated successfully', updatedLeague });
+    } catch (error) {
+        res.status(error.statusCode || 500).json({ message: error.message });
+    }
+};
+
+
 module.exports = {
     createLeague,
     getAllLeagues,
-    getLeagueById
+    getLeagueById,
+    updateLeague
 };
