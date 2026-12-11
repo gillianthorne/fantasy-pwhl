@@ -3,13 +3,6 @@ const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 
 class User {
-    // constructor to initialize the User object with id, name, and email
-    constructor(name, email, password) {
-        this.name = name;
-        this.email = email;
-        this.password = password;
-    }
-
     // Create a new user
     static async createUser(
         username, 
