@@ -137,6 +137,32 @@ class League {
 
         return result;
     }
+
+    static async deleteLeague(user_id, league_id) {
+        // first we need to make sure we're the commissioner of the league
+        const commissionerQuery = 'SELECT commissioner_id FROM pwhlfantasy.leagues WHERE id = ?';
+        const commissionerResult = await pool.query(commissionerQuery, [league_id]);
+
+        if (commissionerResult.length === 0) {
+            // throw an error with status code 404 if the league is not found
+            throw new Error('League not found', { statusCode: 404 });
+        }
+
+        if (commissionerResult[0][0].commissioner_id !== user_id) {
+            // throw an error with status code 403 if the user is not the commissioner of the league
+            throw new Error('You are not the commissioner of this league', { statusCode: 403 });
+        }
+
+        const query = 'DELETE FROM pwhlfantasy.leagues WHERE id = ?';
+        const result = await pool.query(query, [league_id]);
+
+        if (result.affectedRows === 0) {
+            // throw an error with status code 404 if the league is not found
+            throw new Error('League not found', { statusCode: 404 });
+        }
+
+        return result;
+    }
 }
 
 module.exports = League;

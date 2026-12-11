@@ -54,10 +54,23 @@ const updateLeague = async (req, res) => {
     }
 };
 
+const deleteLeague = async (req, res) => {
+    const { league_id } = req.params;
+
+    const user_id = req.user.id; // get user_id from request if user is logged in
+
+    try {
+        const deletedLeague = await League.deleteLeague(user_id, league_id);
+        res.status(200).json({ message: 'League deleted successfully', deletedLeague });
+    } catch (error) {
+        res.status(error.statusCode || 500).json({ message: error.message });
+    }
+};
 
 module.exports = {
     createLeague,
     getAllLeagues,
     getLeagueById,
-    updateLeague
+    updateLeague,
+    deleteLeague
 };
