@@ -4,7 +4,8 @@ const {
     createLeague,
     getAllLeagues,
     getLeagueById,
-    updateLeague
+    updateLeague,
+    deleteLeague
 } = require('../controllers/leagueControllers.js');
 
 const router = express.Router();
@@ -16,5 +17,7 @@ router.get('/', getAllLeagues);
 router.get('/:league_id', getLeagueById);
 
 router.put('/:league_id', updateLeague);
+
+router.delete('/:league_id', deleteLeague);
 
 module.exports = router;
