@@ -80,11 +80,25 @@ const joinLeague = async (req, res) => {
     }
 };
 
+const getTeamsInLeague = async (req, res) => {
+    const { league_id } = req.params;
+    const user_id = req.user ? req.user.id : undefined; // get user_id from request if user is logged in
+
+    try {
+        const teams = await League.getTeamsInLeague(user_id, league_id);
+        console.log(teams);
+        res.status(200).json({ message: 'Teams retrieved successfully', teams });
+    } catch (error) {
+        res.status(error.statusCode || 500).json({ message: error.message });
+    }
+};
+
 module.exports = {
     createLeague,
     getAllLeagues,
     getLeagueById,
     updateLeague,
     deleteLeague,
+    getTeamsInLeague,
     joinLeague
 };
