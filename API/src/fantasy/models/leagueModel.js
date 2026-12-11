@@ -90,7 +90,43 @@ class League {
         return result[0][0];
     }
 
-    static async updateLeague(league_id, name, season_id, max_teams, max_roster_size, is_public) {
+    static async updateLeague(user_id, league_id, name, season_id, max_teams, max_roster_size, is_public) {
+        // first we need to make sure we're the commissioner of the league
+        const commissionerQuery = 'SELECT commissioner_id FROM pwhlfantasy.leagues WHERE id = ?';
+        const commissionerResult = await pool.query(commissionerQuery, [league_id]);
+
+        if (commissionerResult.length === 0) {
+            // throw an error with status code 404 if the league is not found
+            throw new Error('League not found', { statusCode: 404 });
+        }
+
+        if (commissionerResult[0][0].commissioner_id !== user_id) {
+            // throw an error with status code 403 if the user is not the commissioner of the league
+            throw new Error('You are not the commissioner of this league', { statusCode: 403 });
+        }
+
+        // then we can proceed to update the league, all fields are optional so we can just update the fields that are provided
+        // if a field is not provided, we can just set it to the current value in the database
+        const currentLeagueQuery = 'SELECT * FROM pwhlfantasy.leagues WHERE id = ?';
+        const currentLeagueResult = await pool.query(currentLeagueQuery, [league_id]);
+
+        if (currentLeagueResult.length === 0) {
+            // throw an error with status code 404 if the league is not found
+            throw new Error('League not found', { statusCode: 404 });
+        }
+
+        const currentLeague = currentLeagueResult[0][0];
+
+        // now we go through every field and if it's not provided, we set it to the current value in the database
+        name = name || currentLeague.name;
+        season_id = season_id || currentLeague.season_id;
+        max_teams = max_teams || currentLeague.max_teams;
+        max_roster_size = max_roster_size || currentLeague.max_roster_size;
+        // truthy and falsy values are annoying, because double pipes will treat false as falsy so we need an 
+        // explicit undefined check for is_public, because it can be true or false, but if it's false we still 
+        // want to update it
+        is_public = is_public !== undefined ? is_public : currentLeague.is_public;
+
         const query = 'UPDATE pwhlfantasy.leagues SET name = ?, season_id = ?, max_teams = ?, max_roster_size = ?, is_public = ? WHERE id = ?';
         const result = await pool.query(query, [name, season_id, max_teams, max_roster_size, is_public, league_id]);
 
