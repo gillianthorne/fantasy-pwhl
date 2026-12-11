@@ -1,4 +1,6 @@
-const createLeauge = async (req, res) => {
+const League = require('../models/leagueModel.js');
+
+const createLeague = async (req, res) => {
     const { name, season_id, max_teams, max_roster_size, is_public } = req.body;
     const commissioner_id = req.user.id; // user creating the league is the commissioner
 
@@ -8,4 +10,36 @@ const createLeauge = async (req, res) => {
     } catch (error) {
         res.status(error.statusCode || 500).json({ message: error.message });
     }
+};
+
+const getAllLeagues = async (req, res) => {
+    const { season_id } = req.query; // get season_id from query parameters
+
+    const user_id = req.user ? req.user.id : undefined; // get user_id from request if user is logged in
+
+    try {
+        const leagues = await League.getAllLeagues(user_id, season_id);
+        console.log(leagues);
+        res.status(200).json({ message: 'Leagues retrieved successfully', leagues });
+    } catch (error) {
+        res.status(error.statusCode || 500).json({ message: error.message });
+    }
+};
+
+const getLeagueById = async (req, res) => {
+    // league_id is passed as /:league_id in the route, so we can get it from req.params
+    const { league_id } = req.params;
+
+    try {
+        const league = await League.getLeagueById(league_id);
+        res.status(200).json({ message: 'League retrieved successfully', league });
+    } catch (error) {
+        res.status(error.statusCode || 500).json({ message: error.message });
+    }
+};
+
+module.exports = {
+    createLeague,
+    getAllLeagues,
+    getLeagueById
 };
