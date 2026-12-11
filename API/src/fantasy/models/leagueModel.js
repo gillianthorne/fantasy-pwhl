@@ -205,6 +205,40 @@ class League {
 
         return result;
     }
+
+    static async getTeamsInLeague(user_id, league_id) {
+        // first we need to make sure the league exists - if we didn't, an array of length 0 could be returned
+        // and could mean multiple things, so we need to make sure the league exists first
+        const leagueQuery = 'SELECT * FROM pwhlfantasy.leagues WHERE id = ?';
+        const leagueResult = await pool.query(leagueQuery, [league_id]);
+
+        // check if the user is in the league
+        const userInLeagueQuery = 'SELECT * FROM pwhlfantasy.teams WHERE league_id = ? AND owner_id = ?';
+        const userInLeagueResult = await pool.query(userInLeagueQuery, [league_id, user_id]);
+
+        if (leagueResult.length === 0) {
+            // throw an error with status code 404 if the league is not found
+            throw new Error('League not found', { statusCode: 404 });
+        }
+
+        // if the league is private and the user is not in the league, we throw an error with status code 403
+        if ((leagueResult[0][0].is_public === 0) && (userInLeagueResult.length === 0) && (leagueResult[0][0].commissioner_id !== user_id)) {
+            // throw an error with status code 403 if the league is private, we don't want random people to be able to
+            // see the teams in a private league.
+            throw new Error('This league is private', { statusCode: 403 });
+        }
+
+        // now we can get the teams in the league
+        const teamsQuery = 'SELECT * FROM pwhlfantasy.teams WHERE league_id = ?';
+        const teamsResult = await pool.query(teamsQuery, [league_id]);
+
+        console.log(teamsResult);
+        console.log(teamsResult[0]);
+
+        // no error thrown if no teams are found, because a league can exist without any teams in it.
+        return teamsResult[0];
+    }
+
 }
 
 module.exports = League;
