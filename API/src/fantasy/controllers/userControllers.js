@@ -1,12 +1,25 @@
 
 const User = require('../models/userModel.js');
+const jwt = require('jsonwebtoken');
 
 const loginUser = async (req, res) => {
     const { credential, password } = req.body;
 
     try {
         const user = await User.getUserByCredentials(credential, password);
-        res.status(200).json({ message: 'Login successful', user });
+
+        // generate a JWT token for the user
+        const token = jwt.sign({
+            id: user.id,
+            username: user.username,
+            email: user.email
+        }, process.env.JWT_SECRET, { expiresIn: '1h' });
+
+        // set the token in a cookie
+        res.cookie('token', token, { httpOnly: true, secure: process.env.NODE_ENV === 'production' });
+
+        // return the user object and token in the response
+        res.status(200).json({ message: 'Login successful', user, token });
     } catch (error) {
         res.status(error.statusCode || 500).json({ message: error.message });
     }
