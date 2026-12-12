@@ -1,4 +1,5 @@
 const express = require('express');
+const requireAuth = require('../../middleware/requireAuth.js');
 
 const {
     createLeague,
@@ -12,17 +13,17 @@ const {
 
 const router = express.Router();
 
-router.post('/', createLeague);
+router.post('/', requireAuth, createLeague);
 
 router.get('/', getAllLeagues);
 
 router.get('/:league_id', getLeagueById);
 
-router.put('/:league_id', updateLeague);
+router.put('/:league_id', requireAuth, updateLeague);
 
-router.delete('/:league_id', deleteLeague);
+router.delete('/:league_id', requireAuth, deleteLeague);
 
-router.post('/:league_id/join', joinLeague);
+router.post('/:league_id/join', requireAuth, joinLeague);
 
 router.get('/:league_id/teams', getTeamsInLeague);
 

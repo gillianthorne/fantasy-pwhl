@@ -182,7 +182,8 @@ class League {
         const teamQuery = 'SELECT * FROM pwhlfantasy.teams WHERE league_id = ? AND owner_id = ?';
         const teamResult = await pool.query(teamQuery, [league_id, user_id]);
 
-        if (teamResult.length > 0) {
+        console.log(teamResult);
+        if (teamResult[0].length > 0) {
             // throw an error with status code 400 if the user is already in the league
             throw new Error('You are already in this league', { statusCode: 400 });
         }
