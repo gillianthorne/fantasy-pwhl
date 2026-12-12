@@ -47,7 +47,7 @@ class FantasyTeam {
 
     static async addRosterPlayer(user_id, team_id, player_id) {
         // check if the team exists in the database
-        const query = 'SELECT * FROM pwhlfantasy.roster_entries WHERE team_id = ?';
+        const query = 'SELECT COUNT(*) AS roster_count FROM pwhlfantasy.roster_entries WHERE team_id = ?';
         const result = await pool.query(query, [team_id]);
 
         if (result.length === 0) throw new Error('Team not found', { statusCode: 404 });
@@ -58,11 +58,36 @@ class FantasyTeam {
 
         if (result2.length === 0) throw new Error('You do not have permission to add players to this team', { statusCode: 403 });
 
-        // both checks pass, add the player to the roster
-        const query3 = 'INSERT INTO pwhlfantasy.roster_entries (team_id, owner_id) VALUES (?, ?)';
-        const result3 = await pool.query(query3, [team_id, player_id]);
+        // check that the roster isn't full
+        const query3 = 'SELECT max_roster_size FROM pwhlfantasy.leagues JOIN pwhlfantasy.teams ON pwhlfantasy.leagues.id = pwhlfantasy.teams.league_id WHERE pwhlfantasy.teams.id = ?';
+        const result3 = await pool.query(query3, [team_id]);
 
-        return result3;
+        if (result3[0][0].max_roster_size >= query[0][0].roster_count) throw new Error('This team is at max capacity', { statusCode: 400 });
+
+        // check if the player is already on another team in the league
+        // first get the league
+        const league_id = result2[0][0].league_id;
+
+        // then check
+        const query4 = `
+        SELECT pwhlfantasy.roster_entries.*, pwhlfantasy.teams.league_id
+        FROM pwhlfantasy.roster_entries
+        LEFT JOIN pwhlfantasy.teams
+            ON pwhlfantasy.roster_entries.team_id = pwhlfantasy.teams.id
+        WHERE league_id = ? 
+        AND player_id = ?
+        `;
+
+        const result4 = await pool.query(query4, [league_id, player_id]);
+
+        if (result4.length > 0) throw new Error('That player is already rostered', { statusCode: 400 });
+
+        // finally, create a new roster entry
+        const query5 = 'INSERT INTO roster_entries (team_id, player_id) VALUES (?, ?)';
+        const result5 = await pool.query(query5, [team_id, player_id]);
+
+        return result5;
+
     }
 
 }
