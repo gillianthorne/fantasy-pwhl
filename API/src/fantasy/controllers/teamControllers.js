@@ -4,7 +4,7 @@ const {
     addRosterPlayer
 } = require('../models/teamModel');
 
-const getTeamById = async (req, res) => {
+const getTeam = async (req, res) => {
     const { team_id } = req.params;
     const user_id = req.user ? req.user.id : undefined; // get user_id from request if user is logged in
 
@@ -16,7 +16,7 @@ const getTeamById = async (req, res) => {
     }
 }
 
-const getTeamRoster = async (req, res) => {
+const getRoster = async (req, res) => {
     const { team_id } = req.params;
     const user_id = req.user ? req.user.id : undefined;
 
@@ -28,7 +28,7 @@ const getTeamRoster = async (req, res) => {
     }
 }
 
-const addRosterPlayer = async (req, res) => {
+const addPlayer = async (req, res) => {
     const { team_id } = req.params;
     const { player_id } = req.query;
     const user_id = req.user.id;
@@ -42,7 +42,7 @@ const addRosterPlayer = async (req, res) => {
 }
 
 module.exports = {
-    getTeamById,
-    getTeamRoster,
-    addRosterPlayer
+    getTeam,
+    getRoster,
+    addPlayer
 };
