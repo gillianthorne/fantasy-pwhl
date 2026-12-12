@@ -1,4 +1,5 @@
 const pool = require('../../config/db.js');
+const HttpError = require('../../utils/errorHandling.js').HttpError;
 
 class League {
     static async createLeague(
@@ -31,7 +32,7 @@ class League {
         if (seasonResult.length === 0) {
             console.log('Season not found');
             // throw an error with status code 404 if the season is not found
-            throw new Error('Season not found', { statusCode: 404 });
+            throw new HttpError('Season not found', 404);
         }
 
         if (user_id === undefined) {
@@ -49,7 +50,7 @@ class League {
 
             if (result.length === 0) {
                 // throw an error with status code 404 if no leagues are found
-                throw new Error('No leagues found', { statusCode: 404 });
+                throw new HttpError('No leagues found', 404);
             }
 
             console.log(result);
@@ -70,7 +71,7 @@ class League {
 
             if (result.length === 0) {
                 // throw an error with status code 404 if no leagues are found
-                throw new Error('No leagues found', { statusCode: 404 });
+                throw new HttpError('No leagues found', 404);
             }
 
             return result[0];
@@ -84,7 +85,7 @@ class League {
 
         if (result.length === 0) {
             // throw an error with status code 404 if the league is not found
-            throw new Error('League not found', { statusCode: 404 });
+            throw new HttpError('League not found', 404);
         }
 
         return result[0][0];
@@ -97,12 +98,12 @@ class League {
 
         if (commissionerResult.length === 0) {
             // throw an error with status code 404 if the league is not found
-            throw new Error('League not found', { statusCode: 404 });
+            throw new HttpError('League not found', 404);
         }
 
         if (commissionerResult[0][0].commissioner_id !== user_id) {
             // throw an error with status code 403 if the user is not the commissioner of the league
-            throw new Error('You are not the commissioner of this league', { statusCode: 403 });
+            throw new HttpError('You are not the commissioner of this league', 403);
         }
 
         // then we can proceed to update the league, all fields are optional so we can just update the fields that are provided
@@ -112,7 +113,7 @@ class League {
 
         if (currentLeagueResult.length === 0) {
             // throw an error with status code 404 if the league is not found
-            throw new Error('League not found', { statusCode: 404 });
+            throw new HttpError('League not found', 404);
         }
 
         const currentLeague = currentLeagueResult[0][0];
@@ -132,7 +133,7 @@ class League {
 
         if (result.affectedRows === 0) {
             // throw an error with status code 404 if the league is not found
-            throw new Error('League not found or all fields are the same', { statusCode: 404 });
+            throw new HttpError('League not found or all fields are the same', 404);
         }
 
         return result;
@@ -145,12 +146,12 @@ class League {
 
         if (commissionerResult.length === 0) {
             // throw an error with status code 404 if the league is not found
-            throw new Error('League not found', { statusCode: 404 });
+            throw new HttpError('League not found', 404);
         }
 
         if (commissionerResult[0][0].commissioner_id !== user_id) {
             // throw an error with status code 403 if the user is not the commissioner of the league
-            throw new Error('You are not the commissioner of this league', { statusCode: 403 });
+            throw new HttpError('You are not the commissioner of this league', 403);
         }
 
         const query = 'DELETE FROM pwhlfantasy.leagues WHERE id = ?';
@@ -158,7 +159,7 @@ class League {
 
         if (result.affectedRows === 0) {
             // throw an error with status code 404 if the league is not found
-            throw new Error('League not found', { statusCode: 404 });
+            throw new HttpError('League not found', 404);
         }
 
         return result;
@@ -175,7 +176,7 @@ class League {
 ``
         if (leagueResult.length === 0) {
             // throw an error with status code 404 if the league is not found
-            throw new Error('League not found', { statusCode: 404 });
+            throw new HttpError('League not found', 404);
         }
 
         // then we need to make sure the user isn't already in the league
@@ -185,7 +186,7 @@ class League {
         console.log(teamResult);
         if (teamResult[0].length > 0) {
             // throw an error with status code 400 if the user is already in the league
-            throw new Error('You are already in this league', { statusCode: 400 });
+            throw new HttpError('You are already in this league', 400);
         }
 
         // then we make sure the league isn't full
@@ -197,7 +198,7 @@ class League {
 
         if (currentTeams >= maxTeams) {
             // throw an error with status code 400 if the league is full
-            throw new Error('This league is full', { statusCode: 400 });
+            throw new HttpError('This league is full', 400);
         }
 
         // then we can add the user to the league by creating a new team for them
@@ -219,14 +220,14 @@ class League {
 
         if (leagueResult.length === 0) {
             // throw an error with status code 404 if the league is not found
-            throw new Error('League not found', { statusCode: 404 });
+            throw new HttpError('League not found', 404);
         }
 
         // if the league is private and the user is not in the league, we throw an error with status code 403
         if ((leagueResult[0][0].is_public === 0) && (userInLeagueResult.length === 0) && (leagueResult[0][0].commissioner_id !== user_id)) {
             // throw an error with status code 403 if the league is private, we don't want random people to be able to
             // see the teams in a private league.
-            throw new Error('This league is private', { statusCode: 403 });
+            throw new HttpError('This league is private and you are not a member', 403);
         }
 
         // now we can get the teams in the league
