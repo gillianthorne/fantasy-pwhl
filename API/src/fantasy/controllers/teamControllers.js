@@ -1,6 +1,7 @@
 const {
     getTeamById,
-    getTeamRoster
+    getTeamRoster,
+    addRosterPlayer
 } = require('../models/teamModel');
 
 const getTeamById = async (req, res) => {
@@ -20,8 +21,21 @@ const getTeamRoster = async (req, res) => {
     const user_id = req.user ? req.user.id : undefined;
 
     try {
-        const rosters = await getTeamRoster(user_id, team_id);
-        res.status(200).json({ message: 'Rosters retrieved successfully', rosters});
+        const roster = await getTeamRoster(user_id, team_id);
+        res.status(200).json({ message: 'Rosters retrieved successfully', roster });
+    } catch (error) {
+        res.status(error.statusCode || 500).json({ message: error.message });
+    }
+}
+
+const addRosterPlayer = async (req, res) => {
+    const { team_id } = req.params;
+    const { player_id } = req.query;
+    const user_id = req.user.id;
+
+    try {
+        const player = await addRosterPlayer(user_id, team_id, player_id);
+        res.status(200).json({ message: 'Player successfully added to roster', player });
     } catch (error) {
         res.status(error.statusCode || 500).json({ message: error.message });
     }
@@ -29,5 +43,6 @@ const getTeamRoster = async (req, res) => {
 
 module.exports = {
     getTeamById,
-    getTeamRoster
+    getTeamRoster,
+    addRosterPlayer
 };

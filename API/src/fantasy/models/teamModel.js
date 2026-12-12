@@ -45,6 +45,26 @@ class FantasyTeam {
         return result[0];
     }
 
+    static async addRosterPlayer(user_id, team_id, player_id) {
+        // check if the team exists in the database
+        const query = 'SELECT * FROM pwhlfantasy.roster_entries WHERE team_id = ?';
+        const result = await pool.query(query, [team_id]);
+
+        if (result.length === 0) throw new Error('Team not found', { statusCode: 404 });
+
+        // check that the team belongs to the user
+        const query2 = 'SELECT * FROM pwhlfantasy.teams WHERE id = ? AND owner_id = ?';
+        const result2 = await pool.query(query2, [team_id, user_id]);
+
+        if (result2.length === 0) throw new Error('You do not have permission to add players to this team', { statusCode: 403 });
+
+        // both checks pass, add the player to the roster
+        const query3 = 'INSERT INTO pwhlfantasy.roster_entries (team_id, owner_id) VALUES (?, ?)';
+        const result3 = await pool.query(query3, [team_id, player_id]);
+
+        return result3;
+    }
+
 }
 
 module.exports = FantasyTeam;
