@@ -1,4 +1,5 @@
 const express = require('express');
+const requireAuth = require('../../middleware/requireAuth.js');
 
 const { loginUser, 
     registerUser, 
@@ -13,7 +14,7 @@ router.post('/login', loginUser);
 
 router.post('/register', registerUser);
 
-router.get('/me', getMe);
+router.get('/me', requireAuth, getMe);
 
 router.post('/forgot-password', sendPasswordResetEmail);
 
