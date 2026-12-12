@@ -1,5 +1,5 @@
 const express = require('express');
-const requireAuth = require('../../middleware/requireAuth.js');
+const { requireAuth, requireOptionalAuth } = require('../../middleware/requireAuth.js');
 
 const { 
     getTeam,
@@ -9,9 +9,9 @@ const {
 
 const router = express.Router();
 
-router.get('/:team_id', getTeam);
+router.get('/:team_id', requireOptionalAuth, getTeam);
 
-router.get('/:team_id/roster', getRoster);
+router.get('/:team_id/roster', requireOptionalAuth, getRoster);
 
 router.post('/:team_id/roster', requireAuth, addPlayer);
 

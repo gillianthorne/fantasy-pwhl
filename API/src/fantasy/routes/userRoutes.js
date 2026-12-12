@@ -1,5 +1,5 @@
 const express = require('express');
-const requireAuth = require('../../middleware/requireAuth.js');
+const { requireAuth } = require('../../middleware/requireAuth.js');
 
 const { loginUser, 
     registerUser, 
