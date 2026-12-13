@@ -1,15 +1,9 @@
 const pool = require('../../config/db.js');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
+const HttpError = require('../../utils/errorHandling.js').HttpError;
 
 class User {
-    // constructor to initialize the User object with id, name, and email
-    constructor(name, email, password) {
-        this.name = name;
-        this.email = email;
-        this.password = password;
-    }
-
     // Create a new user
     static async createUser(
         username, 
@@ -25,7 +19,7 @@ class User {
 
         if (result1[0].length > 0) {
             // throw an error with status code 409 if the user already exists
-            throw new Error('User already exists', { statusCode: 409 });
+            throw new HttpError('User already exists', 409);
         }
 
         // encrypt the password before saving to the database
@@ -52,14 +46,14 @@ class User {
         console.log(result);
         if (result.length === 0) {
             // throw an error with status code 404 if the user is not found
-            throw new Error('Login credentials are invalid', { statusCode: 404 });
+            throw new HttpError('User not found', 404);
         }
 
         const isMatch = await bcrypt.compare(password, result[0][0].password_hash);
 
         if (!isMatch) {
             // throw an error with status code 401 if the password is invalid
-            throw new Error('Login credentials are invalid', { statusCode: 401 });
+            throw new HttpError('Invalid password', 401);
         }
         return result[0][0];
     }
@@ -69,7 +63,7 @@ class User {
         const result = await pool.query(query, [userId]);
         if (result.length === 0) {
             // throw an error with status code 404 if the user is not found
-            throw new Error('User not found', { statusCode: 404 });
+            throw new HttpError('User not found', 404);
         }
         return result[0][0];
     }
@@ -79,7 +73,7 @@ class User {
         const result = await pool.query(query, [email]);
         if (result.length === 0) {
             // throw an error with status code 404 if the user is not found
-            throw new Error('User not found', { statusCode: 404 });
+            throw new HttpError('User not found', 404);
         }
         return result[0][0];
     }
@@ -95,7 +89,7 @@ class User {
 
         if (result.affectedRows === 0) {
             // throw an error with status code 404 if the user is not found
-            throw new Error('User not found', { statusCode: 404 });
+            throw new HttpError('User not found', 404);
         }
 
         return result;

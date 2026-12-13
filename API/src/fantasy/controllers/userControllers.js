@@ -77,10 +77,27 @@ const updatePassword = async (req, res) => {
     }
 };
 
+const logout = async (req, res) => {
+    try {
+        const userId = req.user.id; // get user_id from request if user is logged in
+    } catch (error) {
+        // if the user is not logged in, we can just set a 200 status because the user is already logged out
+        res.status(200).json({ message: 'User logged out successfully' });
+    }
+
+    try {
+        const result = await User.logoutUser(userId);
+        res.status(200).json({ message: 'User logged out successfully', result });
+    } catch (error) {
+        res.status(error.statusCode || 500).json({ message: error.message });
+    }
+};
+
 module.exports = {
     loginUser,
     registerUser,
     getMe,
     sendPasswordResetEmail,
-    updatePassword
+    updatePassword,
+    logout
 };
