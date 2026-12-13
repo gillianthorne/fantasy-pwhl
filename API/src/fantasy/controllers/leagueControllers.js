@@ -15,8 +15,7 @@ const createLeague = async (req, res) => {
 const getAllLeagues = async (req, res) => {
     const { season_id } = req.query; // get season_id from query parameters
 
-    const user_id = req.user ? req.user.id : undefined; // get user_id from request if user is logged in
-
+    const user_id = req.user ? req.user.id : null; // get user_id from request if user is logged in, otherwise set to null
     try {
         const leagues = await League.getAllLeagues(user_id, season_id);
         console.log(leagues);
@@ -82,7 +81,7 @@ const joinLeague = async (req, res) => {
 
 const getTeamsInLeague = async (req, res) => {
     const { league_id } = req.params;
-    const user_id = req.user ? req.user.id : undefined; // get user_id from request if user is logged in
+    const user_id = req.user ? req.user.id : null; // get user_id from request if user is logged in, otherwise set to null
 
     try {
         const teams = await League.getTeamsInLeague(user_id, league_id);
